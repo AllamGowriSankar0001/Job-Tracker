@@ -23,18 +23,37 @@ This project lives in `job-tracker`. It reuses the same MongoDB Atlas cluster as
 ```bash
 cd job-tracker
 copy .env.example .env
+copy server\.env.example server\.env
 npm install
 npm run dev
 ```
 
+Fill `server/.env` with MongoDB, JWT, and encryption values. Keep root `.env` as frontend-only.
+
 - Frontend: http://localhost:5173
-- API: http://localhost:5000 (`/api` is proxied in Vite)
+- API: http://localhost:5000 (the React app calls this URL from `VITE_API_URL`; there is no Vite API proxy)
 
 ## Environment variables
 
+Use **two files**. Never put backend secrets in the frontend file.
+
+### Frontend (`.env` at repo root)
+
 | Variable | Purpose |
 |----------|---------|
-| `MONGODB_URI` | MongoDB connection string (backend only) |
+| `VITE_API_URL` | Backend origin the browser calls directly, e.g. `http://localhost:5000`. Required. |
+
+Example production:
+
+```env
+VITE_API_URL=https://your-api.example.com
+```
+
+### Backend (`server/.env`)
+
+| Variable | Purpose |
+|----------|---------|
+| `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` | Signs auth tokens |
 | `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
 | `CLIENT_ORIGIN` | Allowed frontend origin(s), comma-separated |
@@ -43,7 +62,6 @@ npm run dev
 | `COLD_EMAIL_RATE_LIMIT` | Max sent cold emails per window (default `20`) |
 | `COLD_EMAIL_RATE_WINDOW_MINUTES` | Rate-limit window (default `60`) |
 | `MAX_EMAIL_BODY_LENGTH` | Max email body characters (default `10000`) |
-| `VITE_API_URL` | Production frontend API base URL. Leave empty locally. |
 
 Generate an encryption key:
 
@@ -51,7 +69,7 @@ Generate an encryption key:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Never put `EMAIL_CREDENTIAL_ENCRYPTION_KEY`, `JWT_SECRET`, or `MONGODB_URI` in frontend env vars (`VITE_*`).
+Never put `EMAIL_CREDENTIAL_ENCRYPTION_KEY`, `JWT_SECRET`, or `MONGODB_URI` in frontend env vars (`VITE_*`). Vite only reads the root `.env`.
 
 ## Gmail App Password setup
 

@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import './config/loadEnv.js'
 import app, { ensureDb } from './app.js'
 
 const port = Number(process.env.PORT) || 5000

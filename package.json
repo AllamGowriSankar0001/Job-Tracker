@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
+    "start": "npm run dev",
     "start:server": "tsx server/index.ts",
     "test": "node --import tsx --test server/tests/api.test.ts",
     "preview": "vite preview"
