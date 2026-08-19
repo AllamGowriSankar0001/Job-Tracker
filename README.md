@@ -25,13 +25,27 @@ cd job-tracker
 copy .env.example .env
 copy server\.env.example server\.env
 npm install
+```
+
+Run **two terminals**:
+
+Backend:
+
+```bash
+cd server
+npm run dev
+```
+
+Frontend (project root):
+
+```bash
 npm run dev
 ```
 
 Fill `server/.env` with MongoDB, JWT, and encryption values. Keep root `.env` as frontend-only.
 
 - Frontend: http://localhost:5173
-- API: http://localhost:5000 (the React app calls this URL from `API_URL`; there is no Vite API proxy)
+- API: http://localhost:5000 (the React app calls this URL from `API_URL` / `VITE_API_URL`)
 
 ## Environment variables
 
@@ -141,12 +155,12 @@ Do **not** use your normal Gmail password.
 
 | Command | Purpose |
 |---------|---------|
-| `npm run dev` | API + React together |
-| `npm run dev:server` | API only |
-| `npm run dev:client` | Vite only |
+| `cd server` then `npm run dev` | Backend only |
+| `npm run dev` (repo root) | Frontend only |
+| `npm run dev:all` | API + React together |
 | `npm test` | Backend tests (in-memory MongoDB; SMTP mocked) |
-| `npm run build` | Production client build |
-| `npm run start:server` | Production API |
+| `npm run build` | Production client build (Vercel) |
+| `npm run start:server` | Production API (Render) |
 
 ## API documentation
 

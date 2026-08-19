@@ -1,0 +1,9 @@
+{
+  "name": "job-tracker-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../node_modules/tsx/dist/cli.mjs watch index.ts",
+    "start": "node ../node_modules/tsx/dist/cli.mjs index.ts"
+  }
+}

@@ -4,11 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n server,client -c teal,cyan \"npm run dev:server\" \"npm run dev:client\"",
+    "dev": "vite",
     "dev:client": "vite",
-    "dev:server": "tsx watch server/index.ts",
+    "dev:server": "npm run dev --prefix server",
+    "dev:all": "concurrently -n server,client -c teal,cyan \"npm run dev:server\" \"npm run dev\"",
     "build": "tsc -b && vite build",
-    "start": "npm run dev",
+    "start": "vite",
     "start:server": "tsx server/index.ts",
     "test": "node --import tsx --test server/tests/api.test.ts",
     "preview": "vite preview"
