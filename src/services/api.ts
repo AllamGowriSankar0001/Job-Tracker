@@ -17,9 +17,9 @@ export class ApiError extends Error {
 }
 
 function apiBase(): string {
-  const raw = import.meta.env.VITE_API_URL?.trim()
+  const raw = import.meta.env.API_URL?.trim()
   if (!raw) {
-    throw new Error('VITE_API_URL is missing. Set it in the frontend .env (e.g. http://localhost:5000).')
+    throw new Error('API_URL is missing. Set it in the frontend .env (e.g. http://localhost:5000).')
   }
   return raw.replace(/\/$/, '')
 }

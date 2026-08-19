@@ -31,7 +31,7 @@ npm run dev
 Fill `server/.env` with MongoDB, JWT, and encryption values. Keep root `.env` as frontend-only.
 
 - Frontend: http://localhost:5173
-- API: http://localhost:5000 (the React app calls this URL from `VITE_API_URL`; there is no Vite API proxy)
+- API: http://localhost:5000 (the React app calls this URL from `API_URL`; there is no Vite API proxy)
 
 ## Environment variables
 
@@ -41,12 +41,12 @@ Use **two files**. Never put backend secrets in the frontend file.
 
 | Variable | Purpose |
 |----------|---------|
-| `VITE_API_URL` | Backend origin the browser calls directly, e.g. `http://localhost:5000`. Required. |
+| `API_URL` | Backend origin the browser calls directly, e.g. `http://localhost:5000`. Required. |
 
 Example production:
 
 ```env
-VITE_API_URL=https://your-api.example.com
+API_URL=https://your-api.example.com
 ```
 
 ### Backend (`server/.env`)
