@@ -1,0 +1,27 @@
+# Backend on Render
+# New → Web Service → this repo
+
+services:
+  - type: web
+    name: job-tracker-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm run start:server
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: EMAIL_CREDENTIAL_ENCRYPTION_KEY
+        sync: false
+      - key: COLD_EMAIL_RATE_LIMIT
+        value: "20"
+      - key: COLD_EMAIL_RATE_WINDOW_MINUTES
+        value: "60"
+      - key: MAX_EMAIL_BODY_LENGTH
+        value: "10000"

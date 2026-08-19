@@ -69,7 +69,54 @@ Generate an encryption key:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Never put `EMAIL_CREDENTIAL_ENCRYPTION_KEY`, `JWT_SECRET`, or `MONGODB_URI` in frontend env vars (`VITE_*`). Vite only reads the root `.env`.
+Never put `EMAIL_CREDENTIAL_ENCRYPTION_KEY`, `JWT_SECRET`, or `MONGODB_URI` in frontend env vars. Vite only reads the root `.env`.
+
+## Deploy
+
+Do **not** use `npm run dev` on Render or Vercel. That is local only.
+
+### Backend (Render)
+
+1. New **Web Service** → this GitHub repo.
+2. Commands:
+
+| Field | Value |
+|-------|--------|
+| Build command | `npm install` |
+| Start command | `npm run start:server` |
+
+3. Environment variables (same as `server/.env`):
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN=7d`
+- `CLIENT_ORIGIN` = your Vercel URL, e.g. `https://job-tracker.vercel.app`
+- `EMAIL_CREDENTIAL_ENCRYPTION_KEY`
+- `COLD_EMAIL_RATE_LIMIT=20`
+- `COLD_EMAIL_RATE_WINDOW_MINUTES=60`
+
+Render sets `PORT` itself. After deploy, copy the Render URL, e.g. `https://job-tracker-api.onrender.com`.
+
+### Frontend (Vercel)
+
+1. Import the same repo.
+2. Commands (usually auto-detected):
+
+| Field | Value |
+|-------|--------|
+| Framework | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+
+3. Environment variable (the only frontend secret-safe var):
+
+```env
+VITE_API_URL=https://your-service.onrender.com
+```
+
+No trailing slash. Redeploy the frontend after you set this.
+
+Order: deploy **Render first**, then set `VITE_API_URL` on Vercel, then deploy the frontend. Update Render `CLIENT_ORIGIN` to the Vercel URL.
 
 ## Gmail App Password setup
 
