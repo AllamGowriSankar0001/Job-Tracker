@@ -3,7 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ../node_modules/tsx/dist/cli.mjs watch index.ts",
-    "start": "node ../node_modules/tsx/dist/cli.mjs index.ts"
+    "dev": "tsx watch index.ts",
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+  "bcryptjs": "^3.0.2",
+  "cors": "^2.8.5",
+  "dotenv": "^17.2.1",
+  "express": "^5.1.0",
+  "jsonwebtoken": "^9.0.2",
+  "mongoose": "^8.18.0",
+  "nodemailer": "^7.0.5",
+  "tsx": "^4.20.3"
   }
 }
