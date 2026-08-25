@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { ToastProvider } from '@/context/ToastContext'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { LandingPage } from '@/pages/Landing'
 import { DashboardPage } from '@/pages/Dashboard'
 import { ApplicationsPage } from '@/pages/Applications'
 import { AddApplicationPage } from '@/pages/AddApplication'
@@ -32,11 +33,12 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
-                <Route index element={<DashboardPage />} />
+                <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="applications" element={<ApplicationsPage />} />
                 <Route path="applications/new" element={<AddApplicationPage />} />
                 <Route path="applications/:id" element={<ApplicationDetailsPage />} />
@@ -46,9 +48,10 @@ export default function App() {
                 <Route path="email-templates" element={<EmailTemplatesPage />} />
                 <Route path="email-settings" element={<EmailSettingsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Route>
             </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </ToastProvider>

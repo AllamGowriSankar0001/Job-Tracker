@@ -17,7 +17,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/common/Button'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/applications', label: 'Applications', icon: Briefcase },
   { to: '/interviews', label: 'Interviews', icon: CalendarClock },
   { to: '/cold-emails', label: 'Cold Emails', icon: Mail },
@@ -75,7 +75,7 @@ export function AppSidebar({
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/'}
+              end={item.to === '/dashboard'}
               onClick={onMobileClose}
               className={({ isActive }) =>
                 cn(

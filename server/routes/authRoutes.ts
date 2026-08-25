@@ -2,27 +2,57 @@ import type { Response } from 'express'
 import bcrypt from 'bcryptjs'
 import { User, publicUser } from '../models/User.js'
 import { requireAuth, signToken, userIdOf, type AuthedRequest } from '../middleware/authMiddleware.js'
-import { fail, isValidEmail, isValidUrl, ok } from '../utils/response.js'
+import { authRateLimit } from '../middleware/security.js'
+import {
+  EMAIL_MAX,
+  NAME_MIN,
+  isValidEmail,
+  normalizeEmail,
+  normalizeName,
+  normalizePassword,
+  passwordMeetsPolicy,
+  PASSWORD_MAX,
+} from '../utils/authRules.js'
+import { fail, isValidUrl, ok } from '../utils/response.js'
 import { Router } from 'express'
 
 const router = Router()
+const DUMMY_HASH = bcrypt.hashSync('invalid-login-placeholder', 10)
 
-router.post('/register', async (req, res: Response) => {
+function isBotTrap(body: Record<string, unknown>): boolean {
+  const trap = String(body?.website ?? body?.companyUrl ?? '').trim()
+  return trap.length > 0
+}
+
+router.post('/register', authRateLimit, async (req, res: Response) => {
   try {
-    const name = String(req.body?.name ?? '').trim()
-    const email = String(req.body?.email ?? '').trim().toLowerCase()
-    const password = String(req.body?.password ?? '')
+    if (isBotTrap(req.body ?? {})) {
+      fail(res, 'Could not create account', 400)
+      return
+    }
+    const name = normalizeName(req.body?.name)
+    const email = normalizeEmail(req.body?.email)
+    const password = normalizePassword(req.body?.password)
 
     if (!name || !email || !password) {
       fail(res, 'Name, email, and password are required')
       return
     }
-    if (password.length < 6) {
-      fail(res, 'Password must be at least 6 characters')
+    if (name.length < NAME_MIN) {
+      fail(res, 'Name is too short')
       return
     }
-    if (!isValidEmail(email)) {
+    if (email.length > EMAIL_MAX || !isValidEmail(email)) {
       fail(res, 'Enter a valid email address')
+      return
+    }
+    const passwordError = passwordMeetsPolicy(password, { isNew: true })
+    if (passwordError) {
+      fail(res, passwordError)
+      return
+    }
+    if (password.length > PASSWORD_MAX) {
+      fail(res, `Password must be ${PASSWORD_MAX} characters or fewer`)
       return
     }
 
@@ -32,32 +62,32 @@ router.post('/register', async (req, res: Response) => {
       return
     }
 
-    const passwordHash = await bcrypt.hash(password, 10)
+    const passwordHash = await bcrypt.hash(password, 12)
     const user = await User.create({ name, email, passwordHash })
     const token = signToken({ userId: user._id.toString(), email: user.email })
     ok(res, { token, user: publicUser(user) }, 201)
-  } catch (err) {
-    console.error('Register error')
+  } catch {
     fail(res, 'Could not create account', 500)
   }
 })
 
-router.post('/login', async (req, res: Response) => {
+router.post('/login', authRateLimit, async (req, res: Response) => {
   try {
-    const email = String(req.body?.email ?? '').trim().toLowerCase()
-    const password = String(req.body?.password ?? '')
-    if (!email || !password) {
-      fail(res, 'Email and password are required')
+    if (isBotTrap(req.body ?? {})) {
+      fail(res, 'Invalid email or password', 401)
+      return
+    }
+    const email = normalizeEmail(req.body?.email)
+    const password = normalizePassword(req.body?.password)
+    if (!email || !password || !isValidEmail(email) || password.length > PASSWORD_MAX) {
+      fail(res, 'Invalid email or password', 401)
       return
     }
 
     const user = await User.findOne({ email }).select('+passwordHash')
-    if (!user) {
-      fail(res, 'Invalid email or password', 401)
-      return
-    }
-    const match = await bcrypt.compare(password, user.passwordHash)
-    if (!match) {
+    const hash = user?.passwordHash || DUMMY_HASH
+    const match = await bcrypt.compare(password, hash)
+    if (!user || !match) {
       fail(res, 'Invalid email or password', 401)
       return
     }
@@ -131,8 +161,13 @@ router.put('/password', requireAuth, async (req: AuthedRequest, res: Response) =
       fail(res, 'Current and new passwords are required')
       return
     }
-    if (newPassword.length < 6) {
-      fail(res, 'Password must be at least 6 characters')
+    if (newPassword.length > 72) {
+      fail(res, 'Password must be 72 characters or fewer')
+      return
+    }
+    const policy = passwordMeetsPolicy(newPassword, { isNew: true })
+    if (policy) {
+      fail(res, policy)
       return
     }
     const user = await User.findById(userIdOf(req)).select('+passwordHash')
@@ -145,7 +180,7 @@ router.put('/password', requireAuth, async (req: AuthedRequest, res: Response) =
       fail(res, 'Current password is incorrect', 401)
       return
     }
-    user.passwordHash = await bcrypt.hash(newPassword, 10)
+    user.passwordHash = await bcrypt.hash(newPassword, 12)
     await user.save()
     ok(res, { message: 'Password updated' })
   } catch {

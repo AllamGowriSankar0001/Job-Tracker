@@ -8,6 +8,7 @@ import emailRoutes from './routes/emailRoutes.js'
 import coldEmailRoutes from './routes/coldEmailRoutes.js'
 import templateRoutes from './routes/templateRoutes.js'
 import { fail } from './utils/response.js'
+import { securityHeaders } from './middleware/security.js'
 
 let dbReady: Promise<void> | null = null
 
@@ -57,6 +58,7 @@ export function createApp(options?: { skipDb?: boolean }) {
   }
 
   app.use(cors(corsOptions))
+  app.use(securityHeaders)
   app.use(express.json({ limit: '1mb' }))
 
   if (!options?.skipDb) {

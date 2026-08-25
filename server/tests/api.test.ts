@@ -10,6 +10,7 @@ import { replaceTemplateVariables, extractTemplateVariables } from '../utils/tem
 process.env.JWT_SECRET = 'test-jwt-secret-please-change'
 process.env.EMAIL_CREDENTIAL_ENCRYPTION_KEY = 'a'.repeat(64)
 process.env.SMTP_MOCK = '1'
+process.env.AUTH_RATE_LIMIT = '1000'
 process.env.COLD_EMAIL_RATE_LIMIT = '20'
 process.env.COLD_EMAIL_RATE_WINDOW_MINUTES = '60'
 

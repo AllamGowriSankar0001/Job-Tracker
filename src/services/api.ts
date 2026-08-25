@@ -55,7 +55,15 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const res = await fetch(`${apiBase()}${path}`, { ...options, headers })
+  let res: Response
+  try {
+    res = await fetch(`${apiBase()}${path}`, { ...options, headers })
+  } catch {
+    throw new ApiError(
+      `Cannot reach the API at ${apiBase()}. Start the backend with: cd server && npm run dev`,
+      0,
+    )
+  }
   const text = await res.text()
   let body: { success?: boolean; data?: T; message?: string } | null = null
   if (text) {
@@ -68,7 +76,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 
   if (!res.ok || body?.success === false) {
     const message = body?.message || 'Request failed'
-    if (res.status === 401) {
+    if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/register') {
       clearSession()
       window.dispatchEvent(new Event('auth:logout'))
     }
